@@ -18,9 +18,16 @@ export interface Plato {
   nuevo: string | null;
   /** Nombre en la comanda y en el WhatsApp cuando no basta el de la carta (extras). */
   enTicket?: string;
+  /** Extra que solo se pide junto a una hamburguesa: no se apunta suelto. */
+  conBurger?: boolean;
   /** Filas de alergenos.json, 'consulta' (fila "Consulta al personal") o 'nota' (cubierto por la nota). */
   alergenos: string[] | 'consulta' | 'nota';
+  /** Foto con la que sale destacado en la carta (la burger del mes). */
+  foto?: FotoSlug;
 }
+
+/** id fijo de la burger del mes: cada mes cambian sus datos, no su id. */
+export const ID_BURGER_DEL_MES = 'hamburguesa-del-mes';
 
 export interface SeccionCarta {
   id: string;
@@ -40,6 +47,8 @@ export interface Combo {
   incluye: string[];
   /** ids de hamburguesas que no se pueden elegir */
   excluidas: string[];
+  /** id de hamburguesa → suplemento que suma al precio base («1€») */
+  suplementos?: Record<string, string>;
 }
 
 export interface FilaAlergenos {
@@ -72,6 +81,17 @@ export function centimos(precio: string): number | null {
   return Number(m[1]) * 100 + Number((m[2] ?? '0').padEnd(2, '0'));
 }
 
+/** Pedido mínimo (céntimos) de una zona de reparto; 0 si la zona no tiene mínimo. */
+export function minimoDe(zona: string): number {
+  const tramo = LOCAL.pedidoMinimo?.find((m) => m.zonas.includes(zona));
+  return (tramo && centimos(tramo.importe)) || 0;
+}
+
+/** 100 → «1€», 150 → «1,50€»: importes cortos para suplementos y mínimos. */
+export function eurosCorto(cents: number): string {
+  return euros(cents).replace(',00', '');
+}
+
 /** 1350 → «13,50€». */
 export function euros(cents: number): string {
   const e = Math.floor(cents / 100);
@@ -88,7 +108,14 @@ export const ALERGENOS = alergenosJson as {
 };
 
 // ── Fotos ────────────────────────────────────────────────────────────────────
-export type FotoSlug = 'la-clasica' | 'la-puerca' | 'la-ramona' | 'nachos' | 'tequenos' | 'fingers-de-pollo';
+export type FotoSlug =
+  | 'la-clasica'
+  | 'la-puerca'
+  | 'la-ramona'
+  | 'nachos'
+  | 'tequenos'
+  | 'fingers-de-pollo'
+  | 'la-presidencial';
 
 export interface Foto {
   slug: FotoSlug;
@@ -124,6 +151,10 @@ const ALT: Record<FotoSlug, { alt: string; plato: string }> = {
   'fingers-de-pollo': {
     plato: 'Fingers de pollo',
     alt: 'Fingers de pollo empanados y crujientes con un cuenco de salsa miel-mostaza espolvoreada con perejil',
+  },
+  'la-presidencial': {
+    plato: 'La Presidencial',
+    alt: 'La Presidencial partida por la mitad: chuletón de vaca madurado al punto con queso fundido y cebolla caramelizada en pan brioche de queso, sobre un plato de barro y papel kraft',
   },
 };
 

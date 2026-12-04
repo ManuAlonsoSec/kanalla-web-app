@@ -1,6 +1,15 @@
 import { ChangeDetectionStrategy, Component, ViewEncapsulation, inject, output } from '@angular/core';
 import { NgTemplateOutlet } from '@angular/common';
-import { CARTA, FOTOS, PLATOS, recorteFallback, recorteSrcset, type FotoSlug, type SeccionCarta } from '../../../../data/datos';
+import {
+  CARTA,
+  FOTOS,
+  ID_BURGER_DEL_MES,
+  PLATOS,
+  recorteFallback,
+  recorteSrcset,
+  type FotoSlug,
+  type SeccionCarta,
+} from '../../../../data/datos';
 import { ComandaService } from '../comanda/comanda.service';
 
 function foto(slug: FotoSlug) {
@@ -11,8 +20,8 @@ function foto(slug: FotoSlug) {
 /**
  * La carta como una hoja larga (sin pestañas), con la voz de la carta impresa.
  * Cada plato lleva su «+» para apuntarlo en la comanda.
- * Cada sección tiene su composición: hamburguesas con La Puerca destacada, un collage
- * y la lista a dos columnas,
+ * Cada sección tiene su composición: hamburguesas con La Puerca destacada, un collage,
+ * la lista a dos columnas y la burger del mes destacada con su foto,
  * extras en una tira, entrantes con la foto al lado, ensaladas y postres en pareja.
  */
 @Component({
@@ -40,7 +49,15 @@ export class CartaComponent {
 
   /** Plato destacado: sale arriba con su foto y no se repite en la lista. */
   protected readonly destacada = PLATOS.get('la-puerca')!;
-  protected readonly burgers = this.s['hamburguesas'].platos.filter((p) => p.id !== this.destacada.id);
+  /**
+   * Burger del mes: si tiene foto, sale destacada tras la lista (en espejo) y no se
+   * repite en ella; sin foto, es una ficha más de la lista.
+   */
+  private readonly mes = PLATOS.get(ID_BURGER_DEL_MES);
+  protected readonly delMes = this.mes?.foto ? { plato: this.mes, foto: foto(this.mes.foto) } : null;
+  protected readonly burgers = this.s['hamburguesas'].platos.filter(
+    (p) => p.id !== this.destacada.id && p.id !== this.delMes?.plato.id,
+  );
 
   protected cuantos(id: string): number {
     return this.comanda.porPlato().get(id) ?? 0;

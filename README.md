@@ -17,6 +17,12 @@ Hay que usar `npm run build`, no `ng build` a secas: el paso `hidratar-despues.m
 
 - **Variables de Supabase:** van en `.env.local` (no se sube) y las lee `frontend/set-env.mjs`. Ver `.env.example`.
 - **Carta, precios y Combo Sofá:** `frontend/src/data/carta.json`.
+- **Burger del mes:** es el plato `hamburguesa-del-mes` de `carta.json`. Su id no cambia nunca: con él la excluye el Combo Sofá y la carta la saca destacada con su foto. Cada mes:
+  1. En `carta.json`, cambia `nombre`, `precio`, `descripcion` y `foto` (`nuevo` sigue siendo «Burger del mes»).
+  2. Deja el original en `../kanalla-originales/` y añádelo a `FOTOS` en `scripts/optimize-images.mjs` y a `RECORTES` en `scripts/recortar-fotos.mjs`, con un slug nuevo (el de la burger, no uno genérico: `/images` se guarda 30 días en caché y con el mismo nombre se vería la foto del mes anterior).
+  3. Añade el slug a `FotoSlug` y su texto alternativo a `ALT` en `src/data/datos.ts`.
+  4. Genera las fotos con `node scripts/optimize-images.mjs` y `node scripts/recortar-fotos.mjs`, y ajusta en las pruebas el nombre, el precio y el slug.
+  Sin foto, sale como una ficha más de la lista.
 - **Teléfono, horario, zonas, pedido mínimo y envío:** `frontend/src/data/local.json`.
 - **Fotos:**
   - `node scripts/optimize-images.mjs` genera las versiones optimizadas.
