@@ -71,7 +71,7 @@ Vinculantes (del brief y del dueño):
 
 ## Evidence on Hand
 
-- Fotos de platos (sobre kraft): La Clásica, La Ramona, Nachos, Tequeños, Fingers de pollo y La Puerca (DSC08550 integrada). En `frontend/public/images/` solo están las versiones optimizadas; los originales viven fuera del repo, en `../kanalla-originales/`.
+- Fotos de platos (sobre kraft): La Clásica, La Ramona, Nachos, Tequeños, Fingers de pollo, La Puerca (DSC08550 integrada) y La Presidencial (burger del mes de diciembre de 2026). En `frontend/public/images/` solo están las versiones optimizadas; los originales viven fuera del repo, en `../kanalla-originales/`.
 - Logo tinta en PNG y su vectorización por capas.
 - Tabla de alérgenos: la imagen descargable optimizada (`tabla-alergenos-kanalla.jpg`, con copias AVIF y WebP) y sus datos (`frontend/src/data/alergenos.json`). El original (`kanalla_carta_05_alergenos.jpg`) y el resto de páginas de la carta impresa están en `../kanalla-originales/`.
 - **No hay**: fotos de la terraza, reseñas o testimonios, premios, prensa, cifras de pedidos. No se inventan.

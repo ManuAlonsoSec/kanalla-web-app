@@ -42,7 +42,7 @@ export interface Linea {
   /** id del plato de la carta (sin extras); `combo-sofa` en el combo. */
   base: string;
   nombre: string;
-  /** Precio unitario en céntimos, extras incluidos; null = a consultar (hamburguesa del mes). */
+  /** Precio unitario en céntimos, extras incluidos; null si en la carta pone «Consultar». */
   precio: number | null;
   cantidad: number;
   /** Lo que se lee bajo el nombre en el ticket: los extras, o lo que lleva el combo. */

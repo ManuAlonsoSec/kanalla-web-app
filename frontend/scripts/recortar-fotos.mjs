@@ -35,7 +35,7 @@ const TIJERA = {
   ],
 };
 
-const RECORTES = { 'la-puerca': 'ancha', 'la-clasica': 'a', 'la-ramona': 'b', nachos: 'b', tequenos: 'a' };
+const RECORTES = { 'la-puerca': 'ancha', 'la-clasica': 'a', 'la-ramona': 'b', nachos: 'b', tequenos: 'a', 'la-presidencial': 'b' };
 
 for (const [slug, corte] of Object.entries(RECORTES)) {
   const f = fotos[slug];

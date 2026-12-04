@@ -218,15 +218,16 @@ describe('ComandaService', () => {
     expect(m).toContain('1 x COMBO SOFÁ (La Bribona + La Ramona 2.0, ración de patatas y tequeños): 35,00€');
   });
 
-  it('lleva cantidades, lo que está a consultar y el enlace de WhatsApp', () => {
+  it('lleva cantidades, la burger del mes con su precio y el enlace de WhatsApp', () => {
     comanda.apuntar('la-puerca');
     comanda.apuntar('la-puerca');
     comanda.apuntar('hamburguesa-del-mes');
     comanda.elegirZona('Galapagar');
     const m = comanda.mensaje();
     expect(m).toContain('2 x La Puerca: 28,00€');
-    expect(m).toContain('1 x Hamburguesa del mes: precio a consultar');
-    expect(m).toContain('Total orientativo: 30,00€ + lo que haya que consultar');
+    expect(m).toContain('1 x La Presidencial: 16,00€');
+    expect(m).toContain('Total orientativo: 46,00€'); // 28 + 16 + 2 de envío
+    expect(m).not.toMatch(/consultar/i);
     expect(m.endsWith('Dirección: ')).toBe(true);
     expect(comanda.whatsapp()).toMatch(/^https:\/\/wa\.me\/34668569390\?text=Hola%20Kanalla/);
     expect(decodeURIComponent(comanda.whatsapp().split('text=')[1])).toBe(m);
@@ -361,6 +362,76 @@ describe('ComandaService', () => {
         'Dirección: ',
       ].join('\n'),
     );
+  });
+
+  // ── Burger del mes: La Presidencial ─────────────────────────────────────────
+  it('La Presidencial suma al total como cualquier burger, con envío y mínimo', () => {
+    comanda.elegirZona('Galapagar'); // mínimo 20 €
+    comanda.apuntar('hamburguesa-del-mes');
+    const l = comanda.lineas()[0];
+    expect(l.nombre).toBe('La Presidencial');
+    expect(l.precio).toBe(1600);
+    expect(comanda.aConsultar()).toBe(false);
+    expect(comanda.subtotal()).toBe(1600);
+    expect(comanda.total()).toBe(1800);
+    expect(comanda.falta()).toBe(400);
+    comanda.apuntar('hamburguesa-del-mes');
+    expect(comanda.subtotal()).toBe(3200);
+    expect(comanda.puedeEnviar()).toBe(true);
+    expect(comanda.porPlato().get('hamburguesa-del-mes')).toBe(2);
+  });
+
+  it('La Presidencial admite extras como las demás', () => {
+    comanda.apuntar('hamburguesa-del-mes');
+    comanda.alternarExtra('hamburguesa-del-mes', 0, 'queso');
+    expect(comanda.lineas()[0].key).toBe('hamburguesa-del-mes~queso');
+    expect(comanda.lineas()[0].precio).toBe(1600 + 150);
+    expect(comanda.mensaje()).toContain('1 x La Presidencial (+ extra de queso): 17,50€');
+  });
+
+  it('COMBO SOFÁ: La Presidencial no se puede elegir y no llega al mensaje de WhatsApp dentro del combo', () => {
+    expect(BURGERS_COMBO.map((p) => p.id)).not.toContain('hamburguesa-del-mes');
+    expect(BURGERS_COMBO.map((p) => p.nombre)).not.toContain('La Presidencial');
+    // Ni sola, ni repetida, ni con extras, ni en cualquier orden
+    comanda.apuntar(comboKey(['hamburguesa-del-mes', 'la-kanalla']));
+    comanda.apuntar(comboKey(['la-kanalla', 'hamburguesa-del-mes']));
+    comanda.apuntar(comboKey(['hamburguesa-del-mes', 'hamburguesa-del-mes']));
+    comanda.apuntar(comboKey(['hamburguesa-del-mes~queso', 'la-puerca']));
+    expect(comanda.lineas().length).toBe(0);
+    expect(comanda.mensaje()).toBe(SALUDO);
+    // Con un combo válido y La Presidencial aparte: va en su propia línea, a precio de carta
+    comanda.apuntar(comboKey(['la-kanalla', 'la-bribona']));
+    comanda.apuntar('hamburguesa-del-mes');
+    comanda.elegirZona('Colmenarejo');
+    expect(comanda.mensaje()).toBe(
+      [
+        'Hola Kanalla, quiero hacer un pedido a domicilio:',
+        '',
+        '1 x COMBO SOFÁ (La Bribona + La Kanalla, ración de patatas y tequeños): 35,00€',
+        '1 x La Presidencial: 16,00€',
+        '',
+        'Zona: Colmenarejo',
+        'Envío: 2,00€',
+        'Total orientativo: 53,00€',
+        '',
+        'Dirección: ',
+      ].join('\n'),
+    );
+    const combo = comanda.mensaje().split('\n').find((l) => l.includes('COMBO SOFÁ'))!;
+    expect(combo).not.toContain('La Presidencial');
+  });
+
+  it('COMBO SOFÁ: un combo guardado con La Presidencial se descarta al recuperar la comanda', () => {
+    localStorage.setItem(
+      STORAGE_KEY,
+      JSON.stringify([
+        { key: 'combo-sofa:hamburguesa-del-mes+la-puerca', cantidad: 1 },
+        { key: 'hamburguesa-del-mes', cantidad: 1 },
+      ]),
+    );
+    comanda.restaurar();
+    expect(comanda.lineas().map((l) => [l.key, l.precio])).toEqual([['hamburguesa-del-mes', 1600]]);
+    expect(comanda.combos()).toBe(0);
   });
 
   // ── Guardado en el navegador ────────────────────────────────────────────────

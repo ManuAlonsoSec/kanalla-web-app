@@ -129,9 +129,6 @@ import { ComandaService, ENVIO, EXTRAS, type Linea } from './comanda.service';
           <span>Total orientativo</span>
           <span class="ticket__suma">{{ total() }}</span>
         </p>
-        @if (comanda.aConsultar()) {
-          <p class="ticket__nota">La hamburguesa del mes, a consultar.</p>
-        }
         @if (comanda.aviso(); as aviso) {
           <p class="ticket__aviso" [id]="id('aviso')" role="status">{{ aviso }}</p>
         }

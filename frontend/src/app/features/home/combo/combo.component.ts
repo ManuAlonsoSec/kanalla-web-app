@@ -1,5 +1,5 @@
 import { ChangeDetectionStrategy, Component, ViewEncapsulation, computed, inject, signal } from '@angular/core';
-import { COMBO, FOTOS, PLATOS, euros, eurosCorto, recorteFallback, recorteSrcset } from '../../../../data/datos';
+import { COMBO, FOTOS, ID_BURGER_DEL_MES, PLATOS, euros, eurosCorto, recorteFallback, recorteSrcset } from '../../../../data/datos';
 import {
   AHORRO_MAX,
   BURGERS_COMBO,
@@ -99,11 +99,13 @@ export class ComboComponent {
   protected readonly ahorro = computed(() => euros(ahorroCombo(this.elegidas())));
 
   /**
-   * «Entran todas las burgers de la carta menos la del mes y el menú infantil.
-   * La Puerca y La Clásica, +1 € cada una.» La segunda frase sale de `suplementos`.
+   * «Entran todas las burgers de la carta menos la del mes (La Presidencial) y el menú
+   * infantil. La Puerca y La Clásica, +1 € cada una.» El nombre de la del mes sale de
+   * la carta y la segunda frase, de `suplementos`.
    */
   protected readonly regla = (() => {
-    const base = 'Entran todas las burgers de la carta menos la del mes y el menú infantil.';
+    const mes = PLATOS.get(ID_BURGER_DEL_MES)?.nombre;
+    const base = `Entran todas las burgers de la carta menos la del mes${mes ? ` (${mes})` : ''} y el menú infantil.`;
     const con = Object.keys(COMBO.suplementos ?? {}).filter((id) => suplementoCombo(id) && PLATOS.has(id));
     if (!con.length) return base;
     const importes = new Set(con.map(suplementoCombo));

@@ -10,7 +10,7 @@
     <h4 class="plato__nombre">
       {{ p.nombre }}
       @if (p.nuevo) {
-        <span class="plato__nuevo">{{ p.nuevo.startsWith('Nueva') ? 'Nueva' : 'Nuevo' }}</span>
+        <span class="plato__nuevo">{{ p.nuevo.startsWith('Nueva') ? 'Nueva' : p.nuevo.startsWith('Nuevo') ? 'Nuevo' : p.nuevo }}</span>
       }
     </h4>
     <p class="plato__precio">
@@ -65,7 +65,8 @@
 </ng-template>
 
 <!-- Hamburguesas: título a lo ancho; La Puerca destacada con su foto; el aviso de las
-     patatas junto a un collage de dos recortes; el resto de la lista a dos columnas -->
+     patatas junto a un collage de dos recortes; el resto de la lista a dos columnas;
+     y la burger del mes destacada con su foto -->
 <section class="sec sec--burgers" aria-labelledby="sec-hamburguesas">
   <h3 id="sec-hamburguesas" class="sec__titulo sec__titulo--xl">{{ s['hamburguesas'].titulo }}</h3>
 
@@ -124,6 +125,38 @@
       <ng-container *ngTemplateOutlet="plato; context: { $implicit: p }" />
     }
   </ul>
+
+  <!-- Burger del mes: como La Puerca, en espejo y con su etiqueta. Datos en carta.json -->
+  @if (delMes; as m) {
+    <article class="destacada destacada--mes" [class.is-apuntado]="cuantos(m.plato.id)">
+      <figure class="destacada__foto">
+        <picture class="recorte">
+          <source type="image/avif" [attr.srcset]="m.foto.avif" sizes="(min-width: 1100px) 28vw, 92vw" />
+          <source type="image/webp" [attr.srcset]="m.foto.webp" sizes="(min-width: 1100px) 28vw, 92vw" />
+          <img [src]="m.foto.jpg" [alt]="m.foto.alt" [width]="m.foto.width" [height]="m.foto.height" loading="lazy" decoding="async" />
+        </picture>
+      </figure>
+      <div class="destacada__txt">
+        @if (m.plato.nuevo) {
+          <p class="destacada__k">{{ m.plato.nuevo }}</p>
+        }
+        <h4 class="destacada__nombre">{{ m.plato.nombre }}</h4>
+        <p class="destacada__precio">
+          {{ m.plato.precio }}
+          @if (cuantos(m.plato.id)) {
+            <span class="plato__n">Llevas {{ cuantos(m.plato.id) }}</span>
+          }
+        </p>
+        @if (m.plato.descripcion) {
+          <p class="plato__desc">{{ m.plato.descripcion }}</p>
+        }
+        <button type="button" class="patatas__btn destacada__btn" (click)="apuntar(m.plato.id)">
+          <svg viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M8 2.5v11M2.5 8h11" /></svg>
+          <span>Apúntala<span class="sr-only">: {{ m.plato.nombre }}</span></span>
+        </button>
+      </div>
+    </article>
+  }
 
   <p class="sec__nota">{{ s['hamburguesas'].notaExtra }}</p>
 </section>

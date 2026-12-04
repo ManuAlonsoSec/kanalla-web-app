@@ -31,6 +31,8 @@ const FOTOS = {
   'Edit-this-photo-Keep-the-chicken-finger.png': 'fingers-de-pollo',
   // DSC08550.jpg integrada en kraft con scripts/integrar-foto.mjs
   'la-puerca-kraft.jpg': 'la-puerca',
+  // Burger del mes (diciembre 2026). Cada mes, su foto con un slug nuevo: /images se cachea 30 días
+  'la-presidencial.jpg': 'la-presidencial',
 };
 const WIDTHS = [480, 720, 912];
 /** Fotos apaisadas que se ven más anchas en el hero */

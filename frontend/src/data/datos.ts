@@ -22,7 +22,12 @@ export interface Plato {
   conBurger?: boolean;
   /** Filas de alergenos.json, 'consulta' (fila "Consulta al personal") o 'nota' (cubierto por la nota). */
   alergenos: string[] | 'consulta' | 'nota';
+  /** Foto con la que sale destacado en la carta (la burger del mes). */
+  foto?: FotoSlug;
 }
+
+/** id fijo de la burger del mes: cada mes cambian sus datos, no su id. */
+export const ID_BURGER_DEL_MES = 'hamburguesa-del-mes';
 
 export interface SeccionCarta {
   id: string;
@@ -103,7 +108,14 @@ export const ALERGENOS = alergenosJson as {
 };
 
 // ── Fotos ────────────────────────────────────────────────────────────────────
-export type FotoSlug = 'la-clasica' | 'la-puerca' | 'la-ramona' | 'nachos' | 'tequenos' | 'fingers-de-pollo';
+export type FotoSlug =
+  | 'la-clasica'
+  | 'la-puerca'
+  | 'la-ramona'
+  | 'nachos'
+  | 'tequenos'
+  | 'fingers-de-pollo'
+  | 'la-presidencial';
 
 export interface Foto {
   slug: FotoSlug;
@@ -139,6 +151,10 @@ const ALT: Record<FotoSlug, { alt: string; plato: string }> = {
   'fingers-de-pollo': {
     plato: 'Fingers de pollo',
     alt: 'Fingers de pollo empanados y crujientes con un cuenco de salsa miel-mostaza espolvoreada con perejil',
+  },
+  'la-presidencial': {
+    plato: 'La Presidencial',
+    alt: 'La Presidencial partida por la mitad: chuletón de vaca madurado al punto con queso fundido y cebolla caramelizada en pan brioche de queso, sobre un plato de barro y papel kraft',
   },
 };
 

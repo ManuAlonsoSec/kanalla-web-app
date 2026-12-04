@@ -1,6 +1,6 @@
 {
-  "actualizada": "2026-11",
-  "_ayuda": "Edita aquí la carta. Los precios mandan los del TPV (catálogo «KANALLA PEDIDOS» de Last.app): si cambian allí, se cambian aquí. id: identificador del plato en la comanda (no lo cambies si no cambia el plato). precio: texto tal cual se muestra (13,50€); «Consultar» si no tiene precio fijo. nuevo: kicker encima del nombre, o null. enTicket: cómo se llama en la comanda y en el WhatsApp si no basta el nombre (extras). conBurger: true en los extras que solo se piden junto a una hamburguesa (no se apuntan sueltos; en el WhatsApp van con su burger). alergenos: nombres de fila en alergenos.json, \"consulta\" para mostrar 'Consulta al personal' en la tabla, o \"nota\" si ya lo cubre la nota general. fotos: slugs de datos.ts. El orden de las secciones es el de la web.",
+  "actualizada": "2026-12",
+  "_ayuda": "Edita aquí la carta. Los precios mandan los del TPV (catálogo «KANALLA PEDIDOS» de Last.app): si cambian allí, se cambian aquí. id: identificador del plato en la comanda (no lo cambies si no cambia el plato). precio: texto tal cual se muestra (13,50€); «Consultar» si no tiene precio fijo. nuevo: kicker encima del nombre, o null. enTicket: cómo se llama en la comanda y en el WhatsApp si no basta el nombre (extras). conBurger: true en los extras que solo se piden junto a una hamburguesa (no se apuntan sueltos; en el WhatsApp van con su burger). alergenos: nombres de fila en alergenos.json, \"consulta\" para mostrar 'Consulta al personal' en la tabla, o \"nota\" si ya lo cubre la nota general. foto: slug de datos.ts para el plato que sale destacado con su foto (solo la burger del mes). fotos: slugs de datos.ts. El orden de las secciones es el de la web. BURGER DEL MES: es el plato con id hamburguesa-del-mes; el id no cambia nunca (el combo la excluye por id). Cada mes se cambian nombre, precio, descripción y foto (ver README).",
   "secciones": [
     {
       "id": "hamburguesas",
@@ -89,11 +89,12 @@
         },
         {
           "id": "hamburguesa-del-mes",
-          "nombre": "Hamburguesa del mes",
-          "precio": "Consultar",
-          "descripcion": "Cambia cada mes. Pregúntanos cuál toca.",
-          "nuevo": null,
-          "alergenos": "nota"
+          "nombre": "La Presidencial",
+          "precio": "16,00€",
+          "descripcion": "Carne de chuletón de vaca madurado, queso Monterey y cebolla caramelizada, todo ello en nuestro nuevo pan brioche de queso.",
+          "nuevo": "Burger del mes",
+          "alergenos": "consulta",
+          "foto": "la-presidencial"
         }
       ],
       "nota": "Nuestras hamburguesas vienen sin patatas, pero por solo 4€ disfruta de nuestra ración de patatas naturales cortadas al momento. Recomendada para cada dos hamburguesas.",

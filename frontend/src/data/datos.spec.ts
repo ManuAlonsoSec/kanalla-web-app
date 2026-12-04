@@ -1,5 +1,20 @@
 import { buildRestaurantJsonLd } from '../app/features/home/seo';
-import { CARTA, COMBO, LOCAL, PLATOS, centimos, euros, eurosCorto, minimoDe } from './datos';
+import {
+  CARTA,
+  COMBO,
+  FOTOS,
+  ID_BURGER_DEL_MES,
+  LOCAL,
+  PLATOS,
+  centimos,
+  euros,
+  eurosCorto,
+  fotoFallback,
+  fotoSrcset,
+  minimoDe,
+  recorteFallback,
+  recorteSrcset,
+} from './datos';
 
 // Precios del TPV (catálogo «KANALLA PEDIDOS» de Last.app), que es la fuente de verdad.
 const TPV: Record<string, number> = {
@@ -59,8 +74,36 @@ describe('datos de la carta', () => {
     expect(bebidas).not.toMatch(/agua|schweppes|lipton/i);
   });
 
-  it('la hamburguesa del mes sigue «a consultar»', () => {
-    expect(PLATOS.get('hamburguesa-del-mes')!.precio).toBe('Consultar');
+  it('la burger del mes es La Presidencial, con precio, etiqueta y foto', () => {
+    const mes = PLATOS.get(ID_BURGER_DEL_MES)!;
+    expect(mes).toEqual({
+      id: 'hamburguesa-del-mes',
+      nombre: 'La Presidencial',
+      precio: '16,00€',
+      descripcion:
+        'Carne de chuletón de vaca madurado, queso Monterey y cebolla caramelizada, todo ello en nuestro nuevo pan brioche de queso.',
+      nuevo: 'Burger del mes',
+      alergenos: 'consulta',
+      foto: 'la-presidencial',
+    });
+    expect(centimos(mes.precio)).toBe(1600);
+    expect(CARTA.find((s) => s.id === 'hamburguesas')!.platos).toContain(mes);
+    // Ya no queda ninguna ficha genérica «a consultar»
+    for (const p of PLATOS.values()) expect(centimos(p.precio), p.id).not.toBeNull();
+  });
+
+  it('cada foto de plato tiene sus variantes generadas (480/720/912 en AVIF y WebP, JPG y recorte)', () => {
+    const fotos = CARTA.flatMap((s) => s.platos).flatMap((p) => (p.foto ? [p.foto] : []));
+    expect(fotos).toEqual(['la-presidencial']);
+    const f = FOTOS['la-presidencial'];
+    expect(f.widths).toEqual([480, 720, 912]);
+    expect(f.plato).toBe('La Presidencial');
+    expect(fotoSrcset(f, 'avif')).toBe(
+      '/images/foto-la-presidencial-480.avif 480w, /images/foto-la-presidencial-720.avif 720w, /images/foto-la-presidencial-912.avif 912w',
+    );
+    expect(recorteSrcset(f, 'webp')).toContain('/images/recorte-la-presidencial-912.webp 912w');
+    expect(fotoFallback(f)).toBe('/images/foto-la-presidencial-720.jpg');
+    expect(recorteFallback(f)).toBe('/images/recorte-la-presidencial-720.webp');
   });
 
   it('el JSON-LD lleva los mismos precios que la carta visible', () => {
@@ -76,6 +119,10 @@ describe('datos de la carta', () => {
       else expect(Math.round(Number(item.offers!.price) * 100), p.nombre).toBe(cents);
     }
     expect(menu.hasMenuSection.map((s) => s.name)).toContain('Bebidas');
+    // La burger del mes, con su nombre y precio
+    const burgers = menu.hasMenuSection.find((s) => s.name === 'Hamburguesas')!.hasMenuItem;
+    expect(burgers.find((i) => i.name === 'La Presidencial')?.offers).toEqual({ '@type': 'Offer', price: '16.00', priceCurrency: 'EUR' });
+    expect(burgers.some((i) => /hamburguesa del mes/i.test(i.name))).toBe(false);
   });
 
   it('el combo se compone de platos que existen y tienen precio', () => {

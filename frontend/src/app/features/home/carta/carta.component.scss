@@ -249,6 +249,28 @@
   }
 }
 
+// Burger del mes: la misma ficha, cerrando la lista, con su etiqueta en tinta
+// (como «Nueva» en la lista) y la foto girada al otro lado.
+.destacada--mes {
+  margin-top: clamp(2.5rem, 6vw, 3.5rem);
+
+  .destacada__foto {
+    margin: 0 0 0 -0.5rem;
+    rotate: -2deg;
+  }
+}
+
+.destacada__k {
+  padding: 0.3rem 0.55rem 0.25rem;
+  font-family: var(--font-kicker);
+  font-weight: 700;
+  font-size: 0.8125rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--carta-bottom);
+  background-color: var(--kraft-ink);
+}
+
 .sec__intro {
   display: grid;
   gap: 1.75rem;
@@ -484,6 +506,15 @@
     grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
     align-items: center;
     column-gap: clamp(1.5rem, 4cqi, 3rem);
+  }
+
+  // En espejo: texto a la izquierda, foto (cuadrada, algo menor) a la derecha
+  .destacada--mes {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+
+    .destacada__foto {
+      order: 1;
+    }
   }
 
   .sec__intro {
